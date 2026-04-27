@@ -120,11 +120,11 @@ Visuel source : `manage_courses_admin_center/screen.png` + `code.html`
 
 ---
 
-## 📋 PHASE 4 — Page Edit/Create Course (À FAIRE)
+## ✅ PHASE 4 — Page Edit/Create Course (TERMINÉ)
 
 Visuel source : `edit_course_admin_center/screen.png` + `code.html`
 Routes : `/admin/formations/nouvelle` (création) · `/admin/formations/[id]/edit` (édition)
-> ⚠️ Le même formulaire sert pour créer ET éditer — un seul composant `CourseForm` avec une prop `mode="create"|"edit"`
+> Architecture choisie : 5 composants séparés au lieu d'un `CourseForm` monolithique — plus maintenable.
 
 ### Composants à créer
 
@@ -351,14 +351,14 @@ back-eduplatform-app/
 | Phase 1 — Setup & Config | 5 fichiers | ✅ 100% |
 | Phase 2 — Dashboard | 5 fichiers | ✅ 100% |
 | Phase 3 — Manage Courses | 4 fichiers | ✅ 100% |
-| Phase 4 — Create/Edit Course | 7 fichiers | ⬜ 0% |
+| Phase 4 — Create/Edit Course | 7 fichiers | ✅ 100% |
 | Phase 5 — Edit Lesson | 5 fichiers | ⬜ 0% |
 | Phase 6 — Quiz Management | 5 fichiers | ⬜ 0% |
 | Phase 7 — Edit Quiz | 6 fichiers | ⬜ 0% |
 | Phase 8 — User Management | 6 fichiers | ⬜ 0% |
 | Phase 9 — Composants communs | 7 fichiers | ⬜ 0% |
 | Phase 10 — Hooks & API | 6 fichiers | ⬜ 0% |
-| **TOTAL** | **56 fichiers** | **14/56 = 25%** |
+| **TOTAL** | **56 fichiers** | **21/56 = 37%** |
 
 ---
 

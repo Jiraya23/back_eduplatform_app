@@ -13,8 +13,7 @@ export default function RegistrationChart() {
       className="bg-surface-container-lowest p-8 rounded-3xl"
       style={{ boxShadow: '32px 0 64px -20px rgba(18,28,42,0.06)' }}
       initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.2 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
       {/* ── Header ── */}
@@ -44,8 +43,7 @@ export default function RegistrationChart() {
               ].join(' ')}
               style={active ? { boxShadow: '0 8px 24px -4px rgba(0,110,47,0.25)' } : {}}
               initial={{ scaleY: 0, originY: 1 }}
-              whileInView={{ scaleY: 1 }}
-              viewport={{ once: false, amount: 0.2 }}
+              animate={{ scaleY: 1 }}
               transition={{ duration: 0.6, ease: 'easeOut', delay: 0.05 }}
             >
               {!active && (

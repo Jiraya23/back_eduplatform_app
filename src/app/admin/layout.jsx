@@ -1,8 +1,9 @@
 // ════════════════════════════════════════
 // 📄 src/app/admin/layout.jsx
 // ════════════════════════════════════════
-import AdminSidebar from '@/components/layout/AdminSidebar';
-import AdminTopbar  from '@/components/layout/AdminTopbar';
+import AdminSidebar    from '@/components/layout/AdminSidebar';
+import AdminTopbar     from '@/components/layout/AdminTopbar';
+import PageTransition  from '@/components/layout/PageTransition';
 
 export const metadata = {
   title: {
@@ -24,7 +25,7 @@ export default function AdminLayout({ children }) {
       <div className="flex-1 flex flex-col ml-64">
         <AdminTopbar />
         <main className="flex-1 overflow-y-auto p-8">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
 

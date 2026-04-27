@@ -1,0 +1,210 @@
+// ════════════════════════════════════════
+// 📄 src/components/formations/FormationTable.jsx
+// ════════════════════════════════════════
+'use client';
+
+import Image from 'next/image';
+import Link  from 'next/link';
+import { motion } from 'framer-motion';
+import { Pencil, Trash2 } from 'lucide-react';
+
+// ── Status badge ─────────────────────────
+function StatusBadge({ status }) {
+  const isPublished = status === 'published';
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${
+        isPublished
+          ? 'bg-primary/10 text-primary'
+          : 'bg-secondary-container/10 text-on-secondary-container'
+      }`}
+    >
+      <span
+        className={`w-1.5 h-1.5 rounded-full ${
+          isPublished ? 'bg-primary' : 'bg-secondary-container'
+        }`}
+      />
+      {isPublished ? 'Published' : 'Draft'}
+    </span>
+  );
+}
+
+// ── Category badge ───────────────────────
+function CategoryBadge({ category }) {
+  return (
+    <span className="px-3 py-1 bg-surface-container text-slate-600 text-[11px] font-bold rounded-full">
+      {category}
+    </span>
+  );
+}
+
+// ── FormationTable ───────────────────────
+export default function FormationTable({ formations, onDelete }) {
+  if (!formations || formations.length === 0) {
+    return (
+      <div className="bg-surface-container-lowest rounded-2xl py-20 text-center text-slate-400">
+        <p className="text-sm font-medium">Aucune formation trouvée.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="bg-surface-container-lowest rounded-2xl overflow-hidden"
+      style={{ boxShadow: '0 4px 24px -8px rgba(18,28,42,0.08)' }}
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full text-left">
+          <thead className="bg-surface-container-low/30">
+            <tr>
+              {['Course Image & Title', 'Category', 'Level', 'Enrolled', 'Status', 'Actions'].map((h, i) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className={`px-6 py-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest ${
+                    h === 'Enrolled' ? 'text-center' : h === 'Actions' ? 'text-right' : ''
+                  } ${i === 0 ? 'pl-8' : ''} ${h === 'Actions' ? 'pr-8' : ''}`}
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {formations.map((f, idx) => (
+              <motion.tr
+                key={f.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                className="group hover:bg-emerald-50/30 transition-colors"
+                style={{ borderTop: '1px solid rgba(188,203,185,0.12)' }}
+              >
+                {/* ── Image + Title ── */}
+                <td className="pl-8 pr-6 py-5">
+                  <div className="flex items-center gap-4">
+                    <Image
+                      src={f.image}
+                      alt={f.title}
+                      width={64}
+                      height={40}
+                      className="rounded-lg object-cover w-16 h-10 shrink-0"
+                    />
+                    <div>
+                      <Link
+                        href={`/admin/formations/${f.id}/edit`}
+                        className="text-sm font-bold text-on-surface hover:text-primary transition-colors block"
+                      >
+                        {f.title}
+                      </Link>
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        Last updated {f.updatedAt}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+
+                {/* ── Category ── */}
+                <td className="px-6 py-5">
+                  <CategoryBadge category={f.category} />
+                </td>
+
+                {/* ── Level ── */}
+                <td className="px-6 py-5">
+                  <span className="text-sm font-medium text-slate-600">{f.level}</span>
+                </td>
+
+                {/* ── Enrolled ── */}
+                <td className="px-6 py-5 text-center">
+                  <span className="text-sm font-bold text-on-surface">
+                    {f.enrolled.toLocaleString()}
+                  </span>
+                </td>
+
+                {/* ── Status ── */}
+                <td className="px-6 py-5">
+                  <StatusBadge status={f.status} />
+                </td>
+
+                {/* ── Actions ── */}
+                <td className="pl-6 pr-8 py-5 text-right">
+                  <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Link
+                      href={`/admin/formations/${f.id}/edit`}
+                      className="p-2 text-slate-400 hover:text-primary hover:bg-white rounded-lg transition-all"
+                      style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.08)' }}
+                      aria-label={`Modifier ${f.title}`}
+                    >
+                      <Pencil size={16} strokeWidth={1.5} />
+                    </Link>
+                    <button
+                      onClick={() => onDelete?.(f.id)}
+                      className="p-2 text-slate-400 hover:text-tertiary hover:bg-white rounded-lg transition-all"
+                      style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.08)' }}
+                      aria-label={`Supprimer ${f.title}`}
+                    >
+                      <Trash2 size={16} strokeWidth={1.5} />
+                    </button>
+                  </div>
+                </td>
+              </motion.tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* ── Pagination ── */}
+      <div
+        className="px-8 py-5 flex items-center justify-between"
+        style={{ background: 'rgba(239,244,255,0.3)' }}
+      >
+        <p className="text-xs text-slate-500 font-medium">
+          Showing <span className="font-bold text-on-surface">1–{formations.length}</span> of{' '}
+          <span className="font-bold text-on-surface">124</span> results
+        </p>
+        <div className="flex items-center gap-2">
+          {/* Prev */}
+          <button
+            disabled
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-slate-300 cursor-not-allowed"
+            style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
+            aria-label="Page précédente"
+          >
+            ‹
+          </button>
+          {/* Pages */}
+          {[1, 2, 3].map((p) => (
+            <button
+              key={p}
+              className={`w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all ${
+                p === 1
+                  ? 'hero-gradient text-white'
+                  : 'bg-surface-container-lowest text-slate-600 hover:text-primary'
+              }`}
+              style={p === 1 ? { boxShadow: '0 4px 12px -4px rgba(0,110,47,0.3)' } : { boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
+              aria-label={`Page ${p}`}
+              aria-current={p === 1 ? 'page' : undefined}
+            >
+              {p}
+            </button>
+          ))}
+          <span className="px-2 text-slate-300 text-sm">…</span>
+          <button
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-slate-600 hover:text-primary text-sm font-bold"
+            style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
+          >
+            32
+          </button>
+          {/* Next */}
+          <button
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-slate-600 hover:text-primary"
+            style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
+            aria-label="Page suivante"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

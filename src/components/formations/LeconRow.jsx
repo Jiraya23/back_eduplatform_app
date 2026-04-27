@@ -34,15 +34,24 @@ export default function LeconRow({ lecon, formationId, onDelete }) {
         <span className="text-sm font-medium text-slate-700">{lecon.titre}</span>
       </div>
 
-      {/* Actions (visible on hover) */}
-      <div className="flex items-center gap-1 opacity-0 group-hover/lesson:opacity-100 transition-opacity">
-        <Link
-          href={`/admin/formations/${formationId}/lecons/${lecon.id}/edit`}
-          className="p-1.5 text-slate-400 hover:text-primary transition-colors rounded-lg hover:bg-white"
-          aria-label={`Modifier la leçon ${lecon.titre}`}
-        >
-          <Pencil size={15} strokeWidth={1.5} />
-        </Link>
+      {/* Actions */}
+      <div className="flex items-center gap-1 opacity-40 group-hover/lesson:opacity-100 transition-opacity">
+        {formationId && formationId !== 'new' ? (
+          <Link
+            href={`/admin/formations/${formationId}/lecons/${lecon.id}/edit`}
+            className="p-1.5 text-slate-400 hover:text-primary transition-colors rounded-lg hover:bg-white"
+            aria-label={`Modifier la leçon ${lecon.titre}`}
+          >
+            <Pencil size={15} strokeWidth={1.5} />
+          </Link>
+        ) : (
+          <span
+            className="p-1.5 text-slate-200 rounded-lg cursor-not-allowed"
+            title="Enregistrez la formation d'abord"
+          >
+            <Pencil size={15} strokeWidth={1.5} />
+          </span>
+        )}
         <button
           onClick={() => onDelete?.(lecon.id)}
           className="p-1.5 text-slate-400 hover:text-tertiary transition-colors rounded-lg hover:bg-white"

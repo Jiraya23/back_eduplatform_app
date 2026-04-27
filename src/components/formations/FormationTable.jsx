@@ -128,7 +128,7 @@ export default function FormationTable({ formations, onDelete }) {
 
                 {/* ── Actions ── */}
                 <td className="pl-6 pr-8 py-5 text-right">
-                  <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex justify-end gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
                     <Link
                       href={`/admin/formations/${f.id}/edit`}
                       className="p-2 text-slate-400 hover:text-primary hover:bg-white rounded-lg transition-all"

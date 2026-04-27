@@ -53,7 +53,7 @@ export default function QuizManagementPage() {
 
         {/* CTA */}
         <Link
-          href="/admin/quiz/nouveau"
+          href="/admin/quiz/new/edit"
           className="hero-gradient flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white hover:-translate-y-0.5 transition-all active:scale-95 shrink-0"
           style={{ boxShadow: '0 8px 24px -6px rgba(0,110,47,0.3)' }}
         >

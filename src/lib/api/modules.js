@@ -40,6 +40,11 @@ export async function reorderModules(formationId, moduleIds) {
 // LEÇONS
 // ════════════════════════════════════════
 
+export async function getLecon(leconId) {
+  const data = await api.get(`/admin/lecons/${leconId}`);
+  return data.data;
+}
+
 export async function getLecons(moduleId) {
   const data = await api.get(`/admin/modules/${moduleId}/lecons`);
   return data.data || [];
@@ -64,5 +69,15 @@ export async function reorderLecons(moduleId, leconIds) {
   const data = await api.patch(`/admin/modules/${moduleId}/lecons/reorder`, {
     lecon_ids: leconIds,
   });
+  return data.data;
+}
+
+export async function publishLecon(leconId) {
+  const data = await api.patch(`/admin/lecons/${leconId}/publish`);
+  return data.data;
+}
+
+export async function unpublishLecon(leconId) {
+  const data = await api.patch(`/admin/lecons/${leconId}/unpublish`);
   return data.data;
 }

@@ -18,10 +18,13 @@ function getToken() {
  */
 async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
-  
+
+  // Détecter si on envoie du FormData
+  const isFormData = options.body instanceof FormData;
+
   const headers = {
     'Accept': 'application/json',
-    'Content-Type': 'application/json',
+    ...(!isFormData && { 'Content-Type': 'application/json' }), // Ne pas mettre pour FormData
     ...options.headers,
   };
 
@@ -75,8 +78,23 @@ async function request(endpoint, options = {}) {
 // Méthodes HTTP simplifiées
 export const api = {
   get: (endpoint) => request(endpoint, { method: 'GET' }),
-  post: (endpoint, data) => request(endpoint, { method: 'POST', body: JSON.stringify(data) }),
-  put: (endpoint, data) => request(endpoint, { method: 'PUT', body: JSON.stringify(data) }),
+  post: (endpoint, data, options = {}) => {
+    // Si data est FormData, on ne stringify pas
+    const isFormData = data instanceof FormData;
+    return request(endpoint, {
+      method: 'POST',
+      body: isFormData ? data : JSON.stringify(data),
+      ...options,
+    });
+  },
+  put: (endpoint, data, options = {}) => {
+    const isFormData = data instanceof FormData;
+    return request(endpoint, {
+      method: 'PUT',
+      body: isFormData ? data : JSON.stringify(data),
+      ...options,
+    });
+  },
   patch: (endpoint, data) => request(endpoint, { method: 'PATCH', body: JSON.stringify(data) }),
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
 };

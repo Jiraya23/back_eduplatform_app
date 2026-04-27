@@ -3,10 +3,13 @@
 // ════════════════════════════════════════
 'use client';
 
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import ModuleRow from './ModuleRow';
+import LessonEditor from './LessonEditor';
 import { useCurriculum } from '@/hooks/useCurriculum';
+import { updateLecon } from '@/lib/api/modules';
 
 // ── CurriculumBuilder ─────────────────────
 export default function CurriculumBuilder({ formationId }) {
@@ -22,6 +25,10 @@ export default function CurriculumBuilder({ formationId }) {
     removeLecon,
   } = useCurriculum(formationId);
 
+  // État pour l'éditeur de leçon
+  const [editingLesson, setEditingLesson] = useState(null);
+  const [savingLesson, setSavingLesson] = useState(false);
+
   // ── Add module ──
   function handleAddModule() {
     addModule();
@@ -31,6 +38,28 @@ export default function CurriculumBuilder({ formationId }) {
   function handleToggleModule(moduleId) {
     toggleModule(moduleId);
   }
+
+  // ── Edit lesson ──
+  const handleEditLesson = (lesson) => {
+    setEditingLesson(lesson);
+  };
+
+  // ── Save lesson ──
+  const handleSaveLesson = async (lessonData) => {
+    if (!editingLesson?.id) return;
+    
+    setSavingLesson(true);
+    try {
+      await updateLecon(editingLesson.id, lessonData);
+      setEditingLesson(null);
+      // Recharger les modules pour voir les changements
+      window.location.reload();
+    } catch (err) {
+      alert('Erreur: ' + err.message);
+    } finally {
+      setSavingLesson(false);
+    }
+  };
 
   if (loading) {
     return (

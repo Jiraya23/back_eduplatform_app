@@ -6,6 +6,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { 
   getModules, 
   createModule, 
@@ -17,6 +18,7 @@ import {
 } from '@/lib/api/modules';
 
 export function useCurriculum(formationId) {
+  const router = useRouter();
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(!!formationId);
   const [saving, setSaving] = useState(false);
@@ -145,7 +147,7 @@ export function useCurriculum(formationId) {
       const newLecon = await createLecon(moduleId, {
         module_id: moduleId,
         titre: titre || 'Nouvelle Leçon',
-        ordre: module.lecons.length + 1,
+        ordre: module.lecons?.length + 1 || 1,
         status: 'draft',
         contenu_texte: '',
       });
@@ -156,12 +158,16 @@ export function useCurriculum(formationId) {
             : m
         )
       );
+      // Rediriger vers la page d'édition de la nouvelle leçon
+      if (newLecon?.id && formationId) {
+        router.push(`/admin/formations/${formationId}/lecons/${newLecon.id}/edit`);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
       setSaving(false);
     }
-  }, [modules, formationId]);
+  }, [modules, formationId, router]);
 
   const removeLecon = useCallback(async (moduleId, leconId) => {
     if (String(leconId).startsWith('temp-')) {

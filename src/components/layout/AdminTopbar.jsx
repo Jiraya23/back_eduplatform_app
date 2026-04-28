@@ -1,12 +1,16 @@
 // ════════════════════════════════════════
 // 📄 src/components/layout/AdminTopbar.jsx
 // ════════════════════════════════════════
+'use client';
+
 import Image from 'next/image';
-import { Search, Bell, LayoutGrid } from 'lucide-react';
-import { adminProfile } from '@/lib/mockData';
+import { Search, Bell, LayoutGrid, LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 // ── AdminTopbar ──────────────────────────
 export default function AdminTopbar() {
+  const { user, logout } = useAuth();
+
   return (
     <header
       className="sticky top-0 z-40 flex justify-between items-center px-8 h-20"
@@ -18,7 +22,7 @@ export default function AdminTopbar() {
         <Search size={16} strokeWidth={1.5} className="text-outline shrink-0" />
         <input
           type="search"
-          placeholder="Search analytics or courses..."
+          placeholder="Rechercher..."
           className="bg-transparent border-none outline-none text-sm w-full text-on-surface placeholder:text-outline"
           aria-label="Recherche globale"
         />
@@ -49,17 +53,25 @@ export default function AdminTopbar() {
         {/* ── Profile ── */}
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-sm font-bold text-on-surface">{adminProfile.name}</p>
-            <p className="text-[10px] font-medium text-primary">{adminProfile.role}</p>
+            <p className="text-sm font-bold text-on-surface">{user?.prenom || user?.name || 'Admin'}</p>
+            <p className="text-[10px] font-medium text-primary">{user?.roles?.[0] || 'Administrateur'}</p>
           </div>
           <Image
-            src={adminProfile.avatar}
-            alt={`Avatar de ${adminProfile.name}`}
+            src={user?.avatar || '/default-avatar.png'}
+            alt={`Avatar de ${user?.prenom || 'Admin'}`}
             width={40}
             height={40}
             className="rounded-full object-cover"
             style={{ border: '2px solid rgba(34,197,94,0.2)' }}
           />
+          <button
+            onClick={logout}
+            className="p-2 text-slate-500 hover:text-tertiary hover:bg-red-50 rounded-full transition-all ml-2"
+            aria-label="Déconnexion"
+            title="Déconnexion"
+          >
+            <LogOut size={18} strokeWidth={1.5} />
+          </button>
         </div>
 
       </div>

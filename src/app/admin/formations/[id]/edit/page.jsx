@@ -3,48 +3,86 @@
 // ════════════════════════════════════════
 'use client';
 
-import { useState, use } from 'react';
+import { useState, use, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ChevronRight, Save } from 'lucide-react';
+import { ChevronRight, Save, Loader2 } from 'lucide-react';
 import CourseFoundationSection from '@/components/formations/CourseFoundationSection';
 import CourseSidePanel         from '@/components/formations/CourseSidePanel';
 import CurriculumBuilder       from '@/components/formations/CurriculumBuilder';
-import { mockFormations }      from '@/lib/mockData';
+import { useFormation }        from '@/hooks/useFormation';
 
 // ── EditCoursePage ────────────────────────
 export default function EditCoursePage({ params }) {
   const { id: courseId } = use(params);
-
-  // Pré-remplissage depuis mockData (remplacé par un hook API plus tard)
-  const existing = mockFormations.find((f) => String(f.id) === String(courseId));
+  const { formation, loading, saving, error, save, setFormation } = useFormation(courseId);
 
   const [form, setForm] = useState({
-    title:          existing?.title          ?? '',
-    description:    existing?.description    ?? '',
-    overview:       existing?.overview       ?? '',
-    instructor:     existing?.instructor     ?? '',
-    instructorRole: existing?.instructorRole ?? '',
-    category:       existing?.category       ?? 'Agriculture',
-    level:          existing?.level          ?? 'Beginner',
-    price:          existing?.price          ?? '0',
-    duration:       existing?.duration       ?? '',
-    published:      existing?.status === 'published',
-    featured:       existing?.featured       ?? false,
+    title:          '',
+    description:    '',
+    overview:       '',
+    instructor:     '',
+    instructorRole: '',
+    category:       'Agriculture',
+    level:          'Beginner',
+    price:          '0',
+    duration:       '',
+    published:      false,
+    featured:       false,
     coverFile:      null,
-    coverPreview:   existing?.image          ?? null,
+    coverPreview:   null,
   });
+
+  // Sync form avec les données API
+  useEffect(() => {
+    if (formation) {
+      setForm({
+        title:          formation.titre ?? '',
+        description:    formation.description ?? '',
+        overview:       formation.description ?? '',
+        instructor:     formation.instructor ?? '',
+        instructorRole: formation.instructorRole ?? '',
+        category:       formation.categorie?.nom ?? 'Agriculture',
+        level:          formation.niveau ?? 'Beginner',
+        price:          formation.prix ?? '0',
+        duration:       formation.duree_estimee ?? '',
+        published:      formation.est_publiee ?? false,
+        featured:       false,
+        coverFile:      null,
+        coverPreview:   formation.image_url ?? null,
+      });
+    }
+  }, [formation]);
 
   function onChange(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleSaveDraft() {
-    console.log('Save draft', courseId, form);
+  async function handleSaveDraft() {
+    try {
+      await save(form, false);
+      alert('Modifications sauvegardées !');
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
   }
 
-  function handlePublish() {
-    console.log('Publish / Update', courseId, form);
+  async function handlePublish() {
+    try {
+      await save(form, true);
+      alert('Cours publié avec succès !');
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <span className="ml-3 text-slate-500">Chargement du cours...</span>
+      </div>
+    );
   }
 
   return (
@@ -78,19 +116,25 @@ export default function EditCoursePage({ params }) {
 
         {/* Action buttons */}
         <div className="flex items-center gap-3 shrink-0">
+          {error && (
+            <span className="text-red-500 text-sm mr-2">{error}</span>
+          )}
           <button
             onClick={handleSaveDraft}
-            className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all"
+            disabled={saving}
+            className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all disabled:opacity-50"
             style={{ borderColor: 'rgba(188,203,185,0.6)' }}
           >
-            Save Draft
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}
           </button>
           <button
             onClick={handlePublish}
-            className="hero-gradient px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5"
+            disabled={saving}
+            className="hero-gradient px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 flex items-center gap-2"
             style={{ boxShadow: '0 8px 24px -6px rgba(0,110,47,0.3)' }}
           >
-            Publish Course
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Publier
           </button>
         </div>
       </motion.div>
@@ -120,18 +164,20 @@ export default function EditCoursePage({ params }) {
       >
         <button
           onClick={() => window.history.back()}
-          className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all"
+          disabled={saving}
+          className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all disabled:opacity-50"
           style={{ borderColor: 'rgba(188,203,185,0.6)' }}
         >
-          Discard Changes
+          Annuler
         </button>
         <button
           onClick={handlePublish}
-          className="hero-gradient flex items-center gap-2 px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5"
+          disabled={saving}
+          className="hero-gradient flex items-center gap-2 px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50"
           style={{ boxShadow: '0 12px 28px -8px rgba(0,110,47,0.35)' }}
         >
-          <Save size={16} strokeWidth={2} />
-          Finalize &amp; Update Course
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={16} strokeWidth={2} />}
+          Mettre à jour
         </button>
       </motion.div>
     </motion.div>

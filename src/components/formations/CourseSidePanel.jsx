@@ -5,7 +5,8 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CloudUpload, Globe, Star } from 'lucide-react';
+import { CloudUpload, Globe, Star, Loader2 } from 'lucide-react';
+import { useCategories } from '@/hooks/useCategories';
 
 // ── Toggle switch ─────────────────────────
 function Toggle({ checked, onChange, colorClass = 'bg-primary', id }) {
@@ -33,6 +34,7 @@ function Toggle({ checked, onChange, colorClass = 'bg-primary', id }) {
 // ── CourseSidePanel ───────────────────────
 export default function CourseSidePanel({ form, onChange }) {
   const [dragOver, setDragOver] = useState(false);
+  const { categories, loading: categoriesLoading } = useCategories();
 
   function handleDrop(e) {
     e.preventDefault();
@@ -140,19 +142,31 @@ export default function CourseSidePanel({ form, onChange }) {
             <label className="block text-xs font-bold text-slate-500 mb-2 ml-1 uppercase tracking-wider">
               Category
             </label>
-            <select
-              value={form.category}
-              onChange={(e) => onChange('category', e.target.value)}
-              className="w-full bg-surface-container-low rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 border-none appearance-none cursor-pointer"
-              aria-label="Catégorie"
-            >
-              <option value="Agriculture">Agriculture</option>
-              <option value="Business">Business</option>
-              <option value="Tech">Tech</option>
-              <option value="Design">Design</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Data Science">Data Science</option>
-            </select>
+            {categoriesLoading ? (
+              <div className="flex items-center gap-2 p-3 bg-surface-container-low rounded-xl">
+                <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+                <span className="text-sm text-slate-500">Chargement...</span>
+              </div>
+            ) : (
+              <select
+                value={form.categoryId || ''}
+                onChange={(e) => {
+                  const id = parseInt(e.target.value);
+                  onChange('categoryId', id);
+                  const cat = categories.find(c => c.id === id);
+                  onChange('category', cat?.nom || '');
+                }}
+                className="w-full bg-surface-container-low rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 border-none appearance-none cursor-pointer"
+                aria-label="Catégorie"
+              >
+                <option value="">Choisir...</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.nom}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-500 mb-2 ml-1 uppercase tracking-wider">

@@ -38,8 +38,22 @@ function CategoryBadge({ category }) {
   );
 }
 
+// ── Helpers pour mapper les données API ──
+function normalizeFormation(f) {
+  return {
+    id: f.id,
+    title: f.titre ?? f.title ?? 'Sans titre',
+    image: f.image_url ?? f.image ?? '/placeholder-course.jpg',
+    category: f.categorie?.nom ?? f.category ?? f.categorie ?? 'Non catégorisé',
+    level: f.niveau ?? f.level ?? 'N/A',
+    enrolled: f.nb_inscriptions ?? f.enrolled ?? f.inscriptions_count ?? 0,
+    status: f.est_publiee ? 'published' : (f.status ?? 'draft'),
+    updatedAt: f.updated_at ? new Date(f.updated_at).toLocaleDateString() : '-',
+  };
+}
+
 // ── FormationTable ───────────────────────
-export default function FormationTable({ formations, onDelete }) {
+export default function FormationTable({ formations, onDelete, onToggleStatus }) {
   if (!formations || formations.length === 0) {
     return (
       <div className="bg-surface-container-lowest rounded-2xl py-20 text-center text-slate-400">
@@ -71,7 +85,9 @@ export default function FormationTable({ formations, onDelete }) {
             </tr>
           </thead>
           <tbody>
-            {formations.map((f, idx) => (
+            {formations.map((rawF, idx) => {
+              const f = normalizeFormation(rawF);
+              return (
               <motion.tr
                 key={f.id}
                 initial={{ opacity: 0, y: 8 }}
@@ -123,7 +139,12 @@ export default function FormationTable({ formations, onDelete }) {
 
                 {/* ── Status ── */}
                 <td className="px-6 py-5">
-                  <StatusBadge status={f.status} />
+                  <button
+                    onClick={() => onToggleStatus?.(rawF.id, rawF.est_publiee)}
+                    className="cursor-pointer"
+                  >
+                    <StatusBadge status={f.status} />
+                  </button>
                 </td>
 
                 {/* ── Actions ── */}
@@ -138,7 +159,7 @@ export default function FormationTable({ formations, onDelete }) {
                       <Pencil size={16} strokeWidth={1.5} />
                     </Link>
                     <button
-                      onClick={() => onDelete?.(f.id)}
+                      onClick={() => onDelete?.(rawF.id)}
                       className="p-2 text-slate-400 hover:text-tertiary hover:bg-white rounded-lg transition-all"
                       style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.08)' }}
                       aria-label={`Supprimer ${f.title}`}
@@ -148,7 +169,7 @@ export default function FormationTable({ formations, onDelete }) {
                   </div>
                 </td>
               </motion.tr>
-            ))}
+            )})}
           </tbody>
         </table>
       </div>

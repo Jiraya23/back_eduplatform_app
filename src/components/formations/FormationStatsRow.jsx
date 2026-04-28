@@ -7,62 +7,67 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Users, Banknote, BadgeCheck, TrendingUp } from 'lucide-react';
 
-// ── Data ─────────────────────────────────
-const STATS = [
-  {
-    id: 1,
-    label: 'Total Courses',
-    value: 124,
-    display: '124',
-    sub: '+12% this month',
-    subColor: 'text-primary',
-    icon: BookOpen,
-    iconBg: 'bg-primary/10',
-    iconColor: 'text-primary',
-    accent: 'border-primary',
-    SubIcon: TrendingUp,
-  },
-  {
-    id: 2,
-    label: 'Active Students',
-    value: 3842,
-    display: '3,842',
-    sub: '84 currently online',
-    subColor: 'text-secondary-container',
-    icon: Users,
-    iconBg: 'bg-secondary-container/10',
-    iconColor: 'text-on-secondary-container',
-    accent: 'border-secondary-container',
-    SubIcon: Users,
-  },
-  {
-    id: 3,
-    label: 'Total Revenue',
-    value: null,
-    display: 'XAF 2.4M',
-    sub: 'Target: 3.0M',
-    subColor: 'text-slate-400',
-    icon: Banknote,
-    iconBg: 'bg-surface-container-highest/30',
-    iconColor: 'text-on-surface-variant',
-    accent: 'border-surface-container-highest',
-    SubIcon: null,
-  },
-  {
-    id: 4,
-    label: 'Completion Rate',
-    value: null,
-    display: '76.4%',
-    sub: null,
-    subColor: '',
-    icon: BadgeCheck,
-    iconBg: 'bg-tertiary/10',
-    iconColor: 'text-tertiary',
-    accent: 'border-tertiary',
-    SubIcon: null,
-    progress: 76,
-  },
-];
+// ── Helpers ─────────────────────────────────
+function calculateStats(formations = []) {
+  const total = formations.length;
+  const published = formations.filter(f => f.est_publiee).length;
+  const inscriptions = formations.reduce((sum, f) => sum + (f.nb_inscriptions ?? 0), 0);
+  const avgCompletion = total > 0 
+    ? Math.round(formations.reduce((sum, f) => sum + (f.completion_pourcentage ?? 0), 0) / total)
+    : 0;
+
+  return [
+    {
+      id: 1,
+      label: 'Total Cours',
+      display: total.toString(),
+      sub: `${published} publié${published > 1 ? 's' : ''}`,
+      subColor: 'text-primary',
+      icon: BookOpen,
+      iconBg: 'bg-primary/10',
+      iconColor: 'text-primary',
+      accent: 'border-primary',
+      SubIcon: TrendingUp,
+    },
+    {
+      id: 2,
+      label: 'Inscriptions',
+      display: inscriptions.toLocaleString(),
+      sub: 'étudiants inscrits',
+      subColor: 'text-secondary-container',
+      icon: Users,
+      iconBg: 'bg-secondary-container/10',
+      iconColor: 'text-on-secondary-container',
+      accent: 'border-secondary-container',
+      SubIcon: Users,
+    },
+    {
+      id: 3,
+      label: 'Taux Complétion',
+      display: `${avgCompletion}%`,
+      sub: 'moyenne globale',
+      subColor: 'text-slate-400',
+      icon: BadgeCheck,
+      iconBg: 'bg-tertiary/10',
+      iconColor: 'text-tertiary',
+      accent: 'border-tertiary',
+      SubIcon: null,
+      progress: avgCompletion,
+    },
+    {
+      id: 4,
+      label: 'Brouillons',
+      display: (total - published).toString(),
+      sub: 'cours non publiés',
+      subColor: 'text-slate-400',
+      icon: Banknote,
+      iconBg: 'bg-surface-container-highest/30',
+      iconColor: 'text-on-surface-variant',
+      accent: 'border-surface-container-highest',
+      SubIcon: null,
+    },
+  ];
+}
 
 // ── Stagger variants ──────────────────────
 const container = {
@@ -75,7 +80,9 @@ const item = {
 };
 
 // ── FormationStatsRow ─────────────────────
-export default function FormationStatsRow() {
+export default function FormationStatsRow({ formations = [] }) {
+  const stats = calculateStats(formations);
+
   return (
     <motion.section
       aria-label="Statistiques formations"
@@ -84,7 +91,7 @@ export default function FormationStatsRow() {
       initial="hidden"
       animate="visible"
     >
-      {STATS.map((stat) => {
+      {stats.map((stat) => {
         const Icon = stat.icon;
         return (
           <motion.article

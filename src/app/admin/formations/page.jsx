@@ -3,14 +3,14 @@
 // ════════════════════════════════════════
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { Plus, Loader2 } from 'lucide-react';
 import FormationStatsRow    from '@/components/formations/FormationStatsRow';
 import FormationSearchFilter from '@/components/formations/FormationSearchFilter';
 import FormationTable        from '@/components/formations/FormationTable';
-import { mockFormations }    from '@/lib/mockData';
+import { useFormations }     from '@/hooks/useFormations';
 
 // ── ManageCoursesPage ────────────────────
 export default function ManageCoursesPage() {
@@ -18,12 +18,31 @@ export default function ManageCoursesPage() {
   const [level,  setLevel]  = useState('');
   const [status, setStatus] = useState('');
 
-  // ── Filtering ──
-  const filtered = mockFormations.filter((f) => {
-    const matchSearch = f.title.toLowerCase().includes(search.toLowerCase()) ||
-                        f.category.toLowerCase().includes(search.toLowerCase());
-    const matchLevel  = level  ? f.level.toLowerCase() === level  : true;
-    const matchStatus = status ? f.status === status               : true;
+  // Filtres pour l'API
+  const apiFilters = {
+    ...(search && { q: search }),
+    ...(level && { niveau: level.toUpperCase() }),
+    ...(status && { status }),
+  };
+
+  const { 
+    formations, 
+    loading, 
+    error, 
+    deleteFormation, 
+    toggleStatus,
+    refresh 
+  } = useFormations(apiFilters);
+
+  // ── Filtering côté client (fallback) ──
+  const filtered = formations.filter((f) => {
+    const fTitle = (f.titre ?? '').toLowerCase();
+    const fCat = ((f.categorie?.nom ?? f.categorie ?? '')).toLowerCase();
+    const matchSearch = !search || 
+                        fTitle.includes(search.toLowerCase()) ||
+                        fCat.includes(search.toLowerCase());
+    const matchLevel  = !level || (f.niveau ?? '').toLowerCase() === level.toLowerCase();
+    const matchStatus = !status || (f.est_publiee ? 'published' : 'draft') === status;
     return matchSearch && matchLevel && matchStatus;
   });
 
@@ -31,6 +50,35 @@ export default function ManageCoursesPage() {
     setSearch('');
     setLevel('');
     setStatus('');
+  }
+
+  const handleDelete = useCallback(async (id) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cette formation ?')) return;
+    const success = await deleteFormation(id);
+    if (success) {
+      alert('Formation supprimée avec succès');
+    }
+  }, [deleteFormation]);
+
+  const handleToggleStatus = useCallback(async (id, currentStatus) => {
+    const success = await toggleStatus(id, currentStatus);
+    if (success) {
+      alert(currentStatus ? 'Formation dépubliée' : 'Formation publiée');
+    }
+  }, [toggleStatus]);
+
+  if (error) {
+    return (
+      <div className="p-8 text-center">
+        <p className="text-red-500">{error}</p>
+        <button 
+          onClick={refresh}
+          className="mt-4 px-4 py-2 bg-primary text-white rounded-lg"
+        >
+          Réessayer
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -52,10 +100,10 @@ export default function ManageCoursesPage() {
             className="text-4xl font-bold font-headline tracking-tight text-on-surface"
             style={{ letterSpacing: '-0.02em' }}
           >
-            Manage Courses
+            Gestion des Cours
           </h1>
           <p className="text-slate-500 mt-1 text-sm">
-            Design, organize, and monitor your educational curriculum.
+            Créez, organisez et gérez vos formations.
           </p>
         </div>
 
@@ -65,12 +113,12 @@ export default function ManageCoursesPage() {
           style={{ boxShadow: '0 16px 32px -8px rgba(0,110,47,0.25)' }}
         >
           <Plus size={18} strokeWidth={2} />
-          Add New Course
+          Nouveau Cours
         </Link>
       </motion.header>
 
       {/* ── Stats row ── */}
-      <FormationStatsRow />
+      <FormationStatsRow formations={formations} />
 
       {/* ── Search + Filters ── */}
       <FormationSearchFilter
@@ -83,8 +131,22 @@ export default function ManageCoursesPage() {
         onReset={handleReset}
       />
 
+      {/* ── Loading state ── */}
+      {loading && (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <span className="ml-3 text-slate-500">Chargement des formations...</span>
+        </div>
+      )}
+
       {/* ── Table ── */}
-      <FormationTable formations={filtered} />
+      {!loading && (
+        <FormationTable 
+          formations={filtered} 
+          onDelete={handleDelete}
+          onToggleStatus={handleToggleStatus}
+        />
+      )}
 
     </motion.div>
   );

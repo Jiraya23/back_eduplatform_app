@@ -8,9 +8,10 @@ import { motion } from 'framer-motion';
 import { GripHorizontal, PlayCircle, FileText, Pencil, Trash2 } from 'lucide-react';
 
 // ── LeconRow ──────────────────────────────
-export default function LeconRow({ lecon, formationId, onDelete }) {
-  const Icon = lecon.type === 'video' ? PlayCircle : FileText;
-  const iconColor = lecon.type === 'video' ? 'text-primary' : 'text-primary';
+export default function LeconRow({ lecon, formationId, onDelete, onEdit }) {
+  const hasVideo = lecon?.url_video;
+  const Icon = hasVideo ? PlayCircle : FileText;
+  const iconColor = hasVideo ? 'text-primary' : 'text-slate-400';
 
   return (
     <motion.div

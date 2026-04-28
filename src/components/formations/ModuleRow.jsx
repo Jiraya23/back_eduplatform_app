@@ -9,9 +9,19 @@ import { GripVertical, Plus, Trash2, ChevronDown } from 'lucide-react';
 import LeconRow from './LeconRow';
 
 // ── ModuleRow ─────────────────────────────
-export default function ModuleRow({ module, formationId, onDelete, onAddLecon, onDeleteLecon, collapsed = false }) {
-  const [open, setOpen] = useState(!collapsed);
+export default function ModuleRow({ module, formationId, onDelete, onAddLecon, onDeleteLecon, onToggle, collapsed = false }) {
+  const [localOpen, setLocalOpen] = useState(!collapsed);
+  const isControlled = onToggle !== undefined;
+  const open = isControlled ? !collapsed : localOpen;
   const hasLecons = module.lecons?.length > 0;
+
+  const handleToggle = () => {
+    if (isControlled) {
+      onToggle();
+    } else {
+      setLocalOpen(!localOpen);
+    }
+  };
 
   return (
     <motion.div
@@ -67,7 +77,7 @@ export default function ModuleRow({ module, formationId, onDelete, onAddLecon, o
           </button>
           {!collapsed && (
             <button
-              onClick={() => setOpen((p) => !p)}
+              onClick={handleToggle}
               className="p-2 text-slate-400 hover:text-primary transition-colors rounded-lg"
               aria-label={open ? 'Réduire' : 'Développer'}
               aria-expanded={open}

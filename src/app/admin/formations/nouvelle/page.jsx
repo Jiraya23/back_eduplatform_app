@@ -6,10 +6,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ChevronRight, Save } from 'lucide-react';
+import { ChevronRight, Save, Loader2 } from 'lucide-react';
 import CourseFoundationSection from '@/components/formations/CourseFoundationSection';
 import CourseSidePanel         from '@/components/formations/CourseSidePanel';
 import CurriculumBuilder       from '@/components/formations/CurriculumBuilder';
+import { useFormation }        from '@/hooks/useFormation';
 
 // ── Default form state ────────────────────
 const DEFAULT_FORM = {
@@ -18,7 +19,8 @@ const DEFAULT_FORM = {
   overview:       '',
   instructor:     '',
   instructorRole: '',
-  category:       'Agriculture',
+  category:       '',
+  categoryId:     null,
   level:          'Beginner',
   price:          '0',
   duration:       '',
@@ -31,17 +33,28 @@ const DEFAULT_FORM = {
 // ── CreateCoursePage ──────────────────────
 export default function CreateCoursePage() {
   const [form, setForm] = useState(DEFAULT_FORM);
+  const { save, saving, error } = useFormation();
 
   function onChange(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleSaveDraft() {
-    console.log('Save draft', form);
+  async function handleSaveDraft() {
+    try {
+      await save(form, false);
+      alert('Brouillon sauvegardé avec succès !');
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
   }
 
-  function handlePublish() {
-    console.log('Publish', form);
+  async function handlePublish() {
+    try {
+      await save(form, true);
+      alert('Cours publié avec succès !');
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
   }
 
   return (
@@ -75,19 +88,25 @@ export default function CreateCoursePage() {
 
         {/* Action buttons */}
         <div className="flex items-center gap-3 shrink-0">
+          {error && (
+            <span className="text-red-500 text-sm mr-2">{error}</span>
+          )}
           <button
             onClick={handleSaveDraft}
-            className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all"
+            disabled={saving}
+            className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all disabled:opacity-50"
             style={{ borderColor: 'rgba(188,203,185,0.6)' }}
           >
-            Save Draft
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer Brouillon'}
           </button>
           <button
             onClick={handlePublish}
-            className="hero-gradient px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5"
+            disabled={saving}
+            className="hero-gradient px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 flex items-center gap-2"
             style={{ boxShadow: '0 8px 24px -6px rgba(0,110,47,0.3)' }}
           >
-            Publish Course
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Publier le Cours
           </button>
         </div>
       </motion.div>
@@ -117,18 +136,20 @@ export default function CreateCoursePage() {
       >
         <button
           onClick={() => setForm(DEFAULT_FORM)}
-          className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all"
+          disabled={saving}
+          className="px-6 py-3 rounded-xl font-semibold border-2 text-on-surface hover:bg-surface-container transition-all disabled:opacity-50"
           style={{ borderColor: 'rgba(188,203,185,0.6)' }}
         >
-          Discard Changes
+          Annuler
         </button>
         <button
           onClick={handlePublish}
-          className="hero-gradient flex items-center gap-2 px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5"
+          disabled={saving}
+          className="hero-gradient flex items-center gap-2 px-8 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50"
           style={{ boxShadow: '0 12px 28px -8px rgba(0,110,47,0.35)' }}
         >
-          <Save size={16} strokeWidth={2} />
-          Finalize &amp; Create Course
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={16} strokeWidth={2} />}
+          Finaliser & Créer
         </button>
       </motion.div>
     </motion.div>

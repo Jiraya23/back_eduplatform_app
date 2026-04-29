@@ -21,7 +21,7 @@ export default function LoginPage() {
 
   // Rediriger si déjà connecté
   if (isAuthenticated) {
-    router.push('/admin');
+    router.push('/admin/formations');
     return null;
   }
 
@@ -40,7 +40,7 @@ export default function LoginPage() {
       const result = await login(email, password);
       
       if (result.success) {
-        router.push('/admin');
+        router.push('/admin/formations');
       } else {
         setError(result.error || 'Échec de la connexion');
       }

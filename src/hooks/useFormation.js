@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { getFormation, createFormation, updateFormation } from '@/lib/api/formations';
+import { uploadFile } from '@/lib/api/upload';
 import { useRouter } from 'next/navigation';
 
 export function useFormation(id = null) {
@@ -48,6 +49,13 @@ export function useFormation(id = null) {
         'Advanced': 'AVANCE',
       };
 
+      // Upload de l'image de couverture si un fichier local est sélectionné
+      let imageUrl = data.coverPreview || null;
+      if (data.coverFile instanceof File) {
+        const uploadResult = await uploadFile(data.coverFile, 'image');
+        imageUrl = uploadResult.url;
+      }
+
       // Si categorie_id n'est pas fourni, utiliser 1 par défaut
       // Si category est une string, on devra récupérer l'ID via l'API catégories
       const payload = {
@@ -56,7 +64,7 @@ export function useFormation(id = null) {
         niveau: levelMapping[data.level] || 'DEBUTANT',
         categorie_id: data.categoryId || 1,
         est_publiee: publish,
-        image_url: data.coverPreview,
+        image_url: imageUrl,
         description_detaillee: data.overview,
       };
 

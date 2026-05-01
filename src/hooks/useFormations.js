@@ -1,6 +1,6 @@
 // ════════════════════════════════════════
 // 📄 src/hooks/useFormations.js
-// Hook pour la gestion des formations (admin)
+// Hook pour la gestion des formations (admin) - Pagination serveur
 // ════════════════════════════════════════
 
 'use client';
@@ -14,23 +14,33 @@ export function useFormations(initialFilters = {}) {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState(initialFilters);
   
-  // Pagination
+  // Pagination serveur
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(10);
+  const [pageSize] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
 
   const fetchFormations = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await getFormations(filters);
-      setFormations(data);
-      setCurrentPage(1); // Reset to first page on filter change
+      // Envoyer page et per_page à l'API + filtres
+      const params = {
+        ...filters,
+        page: currentPage,
+        per_page: pageSize
+      };
+      const result = await getFormations(params);
+      
+      setFormations(result.data);
+      setTotalPages(result.meta.last_page);
+      setTotalCount(result.meta.total);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, currentPage, pageSize]);
 
   useEffect(() => {
     fetchFormations();
@@ -62,39 +72,26 @@ export function useFormations(initialFilters = {}) {
 
   const updateFilters = (newFilters) => {
     setFilters(prev => ({ ...prev, ...newFilters }));
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset à la page 1 quand on change les filtres
   };
   
   const goToPage = (page) => {
-    setCurrentPage(page);
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
   };
 
   const resetFilters = () => {
     setFilters({});
+    setCurrentPage(1);
   };
 
-  // Client-side filtering (search, level, status)
-  const filteredFormations = formations.filter((f) => {
-    const fTitle = (f.titre ?? '').toLowerCase();
-    const fCat = ((f.categorie?.nom ?? f.categorie ?? '')).toLowerCase();
-    const matchSearch = !filters.q || 
-                        fTitle.includes(filters.q.toLowerCase()) ||
-                        fCat.includes(filters.q.toLowerCase());
-    const matchLevel = !filters.niveau || (f.niveau ?? '').toLowerCase() === filters.niveau.toLowerCase();
-    const matchStatus = !filters.status || (f.est_publiee ? 'published' : 'draft') === filters.status;
-    return matchSearch && matchLevel && matchStatus;
-  });
-
-  // Pagination calculations
-  const totalCount = filteredFormations.length;
-  const totalPages = Math.ceil(totalCount / pageSize) || 1;
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedFormations = filteredFormations.slice(startIndex, endIndex);
+  // Les formations sont déjà paginées par le serveur
+  // pas besoin de pagination côté client
 
   return {
-    formations,
-    paginatedFormations,
+    formations,           // formations de la page courante
+    paginatedFormations: formations, // alias pour compatibilité
     loading,
     error,
     filters,

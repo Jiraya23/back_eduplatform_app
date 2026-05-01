@@ -3,7 +3,7 @@
 // ════════════════════════════════════════
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Plus, Loader2 } from 'lucide-react';
@@ -18,12 +18,12 @@ export default function ManageCoursesPage() {
   const [level,  setLevel]  = useState('');
   const [status, setStatus] = useState('');
 
-  // Filtres pour l'API
-  const apiFilters = {
+  // Filtres pour l'API - stabilisés avec useMemo
+  const apiFilters = useMemo(() => ({
     ...(search && { q: search }),
     ...(level && { niveau: level.toUpperCase() }),
     ...(status && { status }),
-  };
+  }), [search, level, status]);
 
   const { 
     formations,
@@ -112,7 +112,7 @@ export default function ManageCoursesPage() {
       </motion.header>
 
       {/* ── Stats row ── */}
-      <FormationStatsRow formations={formations} />
+      <FormationStatsRow totalCount={totalCount} formations={formations} />
 
       {/* ── Search + Filters ── */}
       <FormationSearchFilter

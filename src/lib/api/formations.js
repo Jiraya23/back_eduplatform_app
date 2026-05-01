@@ -6,13 +6,24 @@
 import { api } from './client';
 
 /**
- * Récupère toutes les formations (admin)
+ * Récupère toutes les formations (admin) - avec pagination serveur
+ * Retourne { data: formations[], meta: { current_page, last_page, total, per_page } }
  */
 export async function getFormations(params = {}) {
   const queryString = new URLSearchParams(params).toString();
   const endpoint = queryString ? `/admin/formations?${queryString}` : '/admin/formations';
-  const data = await api.get(endpoint);
-  return data.data || [];
+  const response = await api.get(endpoint);
+  
+  // Structure paginée Laravel : response.data contient les items, response.meta contient la pagination
+  return {
+    data: response.data || [],
+    meta: response.meta || {
+      current_page: 1,
+      last_page: 1,
+      total: 0,
+      per_page: 15
+    }
+  };
 }
 
 /**

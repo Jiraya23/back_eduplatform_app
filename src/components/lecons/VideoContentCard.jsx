@@ -99,7 +99,6 @@ export default function VideoContentCard({ form, onChange }) {
               src={form.videoUrl}
               controls
               className="w-full h-full"
-              poster="/video-placeholder.jpg"
             />
           </div>
 

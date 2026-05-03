@@ -8,12 +8,13 @@ import { motion } from 'framer-motion';
 import { BookOpen, Users, Banknote, BadgeCheck, TrendingUp } from 'lucide-react';
 
 // ── Helpers ─────────────────────────────────
-function calculateStats(formations = []) {
-  const total = formations.length;
+function calculateStats(formations = [], totalCount = null) {
+  // Use totalCount from API if available, otherwise count from formations array
+  const total = totalCount !== null ? totalCount : formations.length;
   const published = formations.filter(f => f.est_publiee).length;
   const inscriptions = formations.reduce((sum, f) => sum + (f.nb_inscriptions ?? 0), 0);
-  const avgCompletion = total > 0 
-    ? Math.round(formations.reduce((sum, f) => sum + (f.completion_pourcentage ?? 0), 0) / total)
+  const avgCompletion = formations.length > 0 
+    ? Math.round(formations.reduce((sum, f) => sum + (f.completion_pourcentage ?? 0), 0) / formations.length)
     : 0;
 
   return [
@@ -57,8 +58,8 @@ function calculateStats(formations = []) {
     {
       id: 4,
       label: 'Brouillons',
-      display: (total - published).toString(),
-      sub: 'cours non publiés',
+      display: totalCount !== null ? '—' : (total - published).toString(),
+      sub: totalCount !== null ? 'stats partielles' : 'cours non publiés',
       subColor: 'text-slate-400',
       icon: Banknote,
       iconBg: 'bg-surface-container-highest/30',
@@ -80,8 +81,8 @@ const item = {
 };
 
 // ── FormationStatsRow ─────────────────────
-export default function FormationStatsRow({ formations = [] }) {
-  const stats = calculateStats(formations);
+export default function FormationStatsRow({ formations = [], totalCount = null }) {
+  const stats = calculateStats(formations, totalCount);
 
   return (
     <motion.section

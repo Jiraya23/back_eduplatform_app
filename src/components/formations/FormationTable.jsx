@@ -53,7 +53,16 @@ function normalizeFormation(f) {
 }
 
 // ── FormationTable ───────────────────────
-export default function FormationTable({ formations, onDelete, onToggleStatus }) {
+export default function FormationTable({ 
+  formations, 
+  onDelete, 
+  onToggleStatus,
+  currentPage = 1,
+  totalPages = 1,
+  totalCount = 0,
+  pageSize = 10,
+  onPageChange 
+}) {
   if (!formations || formations.length === 0) {
     return (
       <div className="bg-surface-container-lowest rounded-2xl py-20 text-center text-slate-400">
@@ -180,45 +189,74 @@ export default function FormationTable({ formations, onDelete, onToggleStatus })
         style={{ background: 'rgba(239,244,255,0.3)' }}
       >
         <p className="text-xs text-slate-500 font-medium">
-          Showing <span className="font-bold text-on-surface">1–{formations.length}</span> of{' '}
-          <span className="font-bold text-on-surface">124</span> results
+          Showing <span className="font-bold text-on-surface">{(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalCount)}</span> of{' '}
+          <span className="font-bold text-on-surface">{totalCount}</span> results
         </p>
         <div className="flex items-center gap-2">
           {/* Prev */}
           <button
-            disabled
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-slate-300 cursor-not-allowed"
+            onClick={() => onPageChange?.(currentPage - 1)}
+            disabled={currentPage <= 1}
+            className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all ${
+              currentPage <= 1
+                ? 'bg-surface-container-lowest text-slate-300 cursor-not-allowed'
+                : 'bg-surface-container-lowest text-slate-600 hover:text-primary hover:bg-white'
+            }`}
             style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
             aria-label="Page précédente"
           >
             ‹
           </button>
+          
           {/* Pages */}
-          {[1, 2, 3].map((p) => (
-            <button
-              key={p}
-              className={`w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all ${
-                p === 1
-                  ? 'hero-gradient text-white'
-                  : 'bg-surface-container-lowest text-slate-600 hover:text-primary'
-              }`}
-              style={p === 1 ? { boxShadow: '0 4px 12px -4px rgba(0,110,47,0.3)' } : { boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
-              aria-label={`Page ${p}`}
-              aria-current={p === 1 ? 'page' : undefined}
-            >
-              {p}
-            </button>
-          ))}
-          <span className="px-2 text-slate-300 text-sm">…</span>
-          <button
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-slate-600 hover:text-primary text-sm font-bold"
-            style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
-          >
-            32
-          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1)
+            .filter(p => {
+              // Show first page, last page, current page, and pages around current
+              return p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1);
+            })
+            .reduce((acc, p, idx, arr) => {
+              // Add ellipsis when there's a gap
+              if (idx > 0 && p - arr[idx - 1] > 1) {
+                acc.push({ type: 'ellipsis', key: `ellipsis-${p}` });
+              }
+              acc.push({ type: 'page', page: p, key: `page-${p}` });
+              return acc;
+            }, [])
+            .map(item => {
+              if (item.type === 'ellipsis') {
+                return (
+                  <span key={item.key} className="px-2 text-slate-300 text-sm">…</span>
+                );
+              }
+              const p = item.page;
+              const isActive = p === currentPage;
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => onPageChange?.(p)}
+                  className={`w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all ${
+                    isActive
+                      ? 'hero-gradient text-white'
+                      : 'bg-surface-container-lowest text-slate-600 hover:text-primary hover:bg-white'
+                  }`}
+                  style={isActive ? { boxShadow: '0 4px 12px -4px rgba(0,110,47,0.3)' } : { boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
+                  aria-label={`Page ${p}`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {p}
+                </button>
+              );
+            })}
+          
           {/* Next */}
           <button
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-lowest text-slate-600 hover:text-primary"
+            onClick={() => onPageChange?.(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+            className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all ${
+              currentPage >= totalPages
+                ? 'bg-surface-container-lowest text-slate-300 cursor-not-allowed'
+                : 'bg-surface-container-lowest text-slate-600 hover:text-primary hover:bg-white'
+            }`}
             style={{ boxShadow: '0 1px 4px rgba(18,28,42,0.06)' }}
             aria-label="Page suivante"
           >

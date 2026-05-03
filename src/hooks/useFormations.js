@@ -1,6 +1,6 @@
 // ════════════════════════════════════════
 // 📄 src/hooks/useFormations.js
-// Hook pour la gestion des formations (admin)
+// Hook pour la gestion des formations (admin) - Pagination serveur
 // ════════════════════════════════════════
 
 'use client';
@@ -13,19 +13,34 @@ export function useFormations(initialFilters = {}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState(initialFilters);
+  
+  // Pagination serveur
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
 
   const fetchFormations = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await getFormations(filters);
-      setFormations(data);
+      // Envoyer page et per_page à l'API + filtres
+      const params = {
+        ...filters,
+        page: currentPage,
+        per_page: pageSize
+      };
+      const result = await getFormations(params);
+      
+      setFormations(result.data);
+      setTotalPages(result.meta.last_page);
+      setTotalCount(result.meta.total);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, currentPage, pageSize]);
 
   useEffect(() => {
     fetchFormations();
@@ -57,19 +72,36 @@ export function useFormations(initialFilters = {}) {
 
   const updateFilters = (newFilters) => {
     setFilters(prev => ({ ...prev, ...newFilters }));
+    setCurrentPage(1); // Reset à la page 1 quand on change les filtres
+  };
+  
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
   };
 
   const resetFilters = () => {
     setFilters({});
+    setCurrentPage(1);
   };
 
+  // Les formations sont déjà paginées par le serveur
+  // pas besoin de pagination côté client
+
   return {
-    formations,
+    formations,           // formations de la page courante
+    paginatedFormations: formations, // alias pour compatibilité
     loading,
     error,
     filters,
+    currentPage,
+    pageSize,
+    totalCount,
+    totalPages,
     updateFilters,
     resetFilters,
+    goToPage,
     refresh: fetchFormations,
     deleteFormation: removeFormation,
     toggleStatus,

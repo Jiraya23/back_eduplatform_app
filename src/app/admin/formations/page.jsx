@@ -3,7 +3,7 @@
 // ════════════════════════════════════════
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Plus, Loader2 } from 'lucide-react';
@@ -18,33 +18,27 @@ export default function ManageCoursesPage() {
   const [level,  setLevel]  = useState('');
   const [status, setStatus] = useState('');
 
-  // Filtres pour l'API
-  const apiFilters = {
+  // Filtres pour l'API - stabilisés avec useMemo
+  const apiFilters = useMemo(() => ({
     ...(search && { q: search }),
     ...(level && { niveau: level.toUpperCase() }),
     ...(status && { status }),
-  };
+  }), [search, level, status]);
 
   const { 
-    formations, 
+    formations,
+    paginatedFormations,
     loading, 
     error, 
     deleteFormation, 
     toggleStatus,
-    refresh 
+    refresh,
+    currentPage,
+    totalPages,
+    totalCount,
+    pageSize,
+    goToPage
   } = useFormations(apiFilters);
-
-  // ── Filtering côté client (fallback) ──
-  const filtered = formations.filter((f) => {
-    const fTitle = (f.titre ?? '').toLowerCase();
-    const fCat = ((f.categorie?.nom ?? f.categorie ?? '')).toLowerCase();
-    const matchSearch = !search || 
-                        fTitle.includes(search.toLowerCase()) ||
-                        fCat.includes(search.toLowerCase());
-    const matchLevel  = !level || (f.niveau ?? '').toLowerCase() === level.toLowerCase();
-    const matchStatus = !status || (f.est_publiee ? 'published' : 'draft') === status;
-    return matchSearch && matchLevel && matchStatus;
-  });
 
   function handleReset() {
     setSearch('');
@@ -118,7 +112,7 @@ export default function ManageCoursesPage() {
       </motion.header>
 
       {/* ── Stats row ── */}
-      <FormationStatsRow formations={formations} />
+      <FormationStatsRow totalCount={totalCount} formations={formations} />
 
       {/* ── Search + Filters ── */}
       <FormationSearchFilter
@@ -142,7 +136,12 @@ export default function ManageCoursesPage() {
       {/* ── Table ── */}
       {!loading && (
         <FormationTable 
-          formations={filtered} 
+          formations={paginatedFormations}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={pageSize}
+          onPageChange={goToPage}
           onDelete={handleDelete}
           onToggleStatus={handleToggleStatus}
         />

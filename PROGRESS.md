@@ -74,12 +74,7 @@ POST   /api/login
 GET    /api/me
 ```
 
-**Identifiants de test:**
-```
-Email: admin@eduplatform.com
-Password: admin123
-Rôle: super_admin
-```
+**Compte de test :** créez un compte local via le mécanisme de seed prévu par le backend. Ne publiez jamais d'identifiants ni de mots de passe dans ce dépôt.
 
 ---
 
